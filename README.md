@@ -49,9 +49,12 @@ Configure the buildpack by setting environment variables:
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
 | `GRADLE_TASK` | Gradle task to execute | `stage`* |
+| `GRADLE_WRAPPER_RETRIES` | Set to `false` to use the application's Gradle Wrapper retry settings unchanged | `true` |
 | `MAVEN_CENTRAL_MIRROR` | Set to `false` to resolve Maven Central artifacts from `repo.maven.apache.org` instead of the Google Maven Central mirror | `true` |
 
 \* The buildpack may use a different default task based on detected frameworks (e.g., `build` for [Spring Boot](https://spring.io/projects/spring-boot) and [Quarkus](https://quarkus.io/), `shadowJar` for [Micronaut](https://micronaut.io/)).
+
+With a [Gradle Wrapper that supports retries](https://docs.gradle.org/current/userguide/gradle_wrapper.html#sec:configuring_wrapper_retries) (9.5 or newer), the buildpack retries failed distribution downloads up to three times when `retries` is missing or set to the generated default of `0`. It honors custom retry counts and `retryBackOffMs` values in `gradle/wrapper/gradle-wrapper.properties`. Set `GRADLE_WRAPPER_RETRIES=false` to keep retries disabled when using the generated default.
 
 ## Documentation
 
