@@ -178,7 +178,7 @@ output::step "Starting Gradle daemon"
 gradle_daemon_start=$(util::nowms)
 
 gradle_daemon_output_log_files=$(mktemp)
-if ! (cd "${BUILD_DIR}" && ./gradlew heroku-start-gradle-daemon) >"${gradle_daemon_output_log_files}" 2>&1; then
+if ! util::start_gradle_daemon "${BUILD_DIR}" >"${gradle_daemon_output_log_files}" 2>&1; then
 	output::indent <"${gradle_daemon_output_log_files}"
 
 	output::error <<-EOF

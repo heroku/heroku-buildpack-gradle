@@ -72,6 +72,31 @@ function util::nowms() {
 	date +%s%3N
 }
 
+# The Wrapper reads retries from its own properties file before Gradle starts.
+# Scope the change to the first invocation (which populates the distribution
+# cache) and restore the app's file even if the download or daemon startup fails.
+function util::start_gradle_daemon() (
+	cd "${1}" || exit 1
+
+	local properties="gradle/wrapper/gradle-wrapper.properties"
+	if [[ "${GRADLE_WRAPPER_RETRIES:-}" != "false" && -f "${properties}" && -w "${properties}" && ! -L "${properties}" ]]; then
+		# Gradle 9.5 generates retries=0. Keep app-specific retry counts and
+		# backoff settings. Earlier Wrapper JARs ignore the unknown property.
+		local retries
+		retries=$(grep -E '^[[:space:]]*retries([[:space:]:=]|$)' "${properties}" | tail -n 1 || true)
+		if [[ -z "${retries}" || "${retries}" =~ ^[[:space:]]*retries[[:space:]]*[:=]?[[:space:]]*0[[:space:]]*$ ]]; then
+			local original
+			original=$(mktemp) || exit 1
+			cp -p "${properties}" "${original}" || exit 1
+			trap 'mv "${original}" "${properties}"' EXIT
+			# Java Properties uses the last occurrence of a key.
+			printf '\nretries=3\n' >>"${properties}" || exit 1
+		fi
+	fi
+
+	./gradlew heroku-start-gradle-daemon
+)
+
 # Legacy function name for compatibility with existing code
 function cache_copy() {
 	local rel_directory="${1}"

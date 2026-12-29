@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+* Retry Gradle distribution downloads up to three times by default with Gradle Wrapper 9.5 and newer. Set `GRADLE_WRAPPER_RETRIES` to `false` to opt out. ([#190](https://github.com/heroku/heroku-buildpack-gradle/issues/190))
 
 ## [v51] - 2026-11-18
 
